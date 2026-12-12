@@ -23,7 +23,7 @@
 include(../common/test-common.pri)
 
 TARGET = ut_birthdayplugin
-target.path = /opt/tests/$${PACKAGENAME}
+target.path = /opt/tests/$${PACKAGENAME}/$$TARGET/
 
 include(check.pri)
 include(tests.pri)

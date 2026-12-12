@@ -172,12 +172,16 @@ void CDBirthdayController::onUpdateQueueTimeout()
         return;
     }
 
-    QList<QContactId> contactIds(mUpdatedContacts.toList());
+    QList<QContactId> contactIds(mUpdatedContacts.values());
 
     // If we request too many contact IDs, we will exceed the SQLite bound variable limit
     const int batchSize = 200;
     if (contactIds.count() > batchSize) {
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+        mUpdatedContacts = QSet(contactIds.mid(batchSize).begin(), contactIds.mid(batchSize).end());
+#else
         mUpdatedContacts = contactIds.mid(batchSize).toSet();
+#endif
         contactIds = contactIds.mid(0, batchSize);
     } else {
         mUpdatedContacts.clear();

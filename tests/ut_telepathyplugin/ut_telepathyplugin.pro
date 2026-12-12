@@ -25,7 +25,7 @@ include(../common/test-common.pri)
 PRE_TARGETDEPS += ../libtelepathy/libtelepathy.a
 
 TARGET = ut_telepathyplugin
-target.path = /opt/tests/$${PACKAGENAME}
+target.path = /opt/tests/$${PACKAGENAME}/$$TARGET/
 
 include(check.pri)
 include(tests.pri)

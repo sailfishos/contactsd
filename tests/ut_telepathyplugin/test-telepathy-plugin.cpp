@@ -31,6 +31,10 @@
 #include <QContactIdFetchRequest>
 #include <QContactCollection>
 
+#if QT_VERSION >= QT_VERSION_CHECK(5, 10, 0)
+#include <QRandomGenerator>
+#endif
+
 #include <TelepathyQt/Debug>
 
 #include "libtelepathy/util.h"
@@ -767,8 +771,15 @@ void TestTelepathyPlugin::onContactsFetched()
 static gchar *randomString(int len, const gchar *chars = LETTERS)
 {
     gchar *result = g_new0(gchar, len + 1);
+#if QT_VERSION >= QT_VERSION_CHECK(5, 10, 0)
+    auto *generator = QRandomGenerator::global();
+#endif
     for (int i = 0; i < len; i++) {
+#if QT_VERSION >= QT_VERSION_CHECK(5, 10, 0)
+        result[i] = chars[generator->bounded(static_cast<quint32>(strlen(chars)))];
+#else
         result[i] = chars[qrand() % strlen(chars)];
+#endif
     }
 
     return result;

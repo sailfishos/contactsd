@@ -124,7 +124,7 @@ CDTpContact::Info::~Info()
 
 CDTpContact::Changes CDTpContact::Info::diff(const CDTpContact::Info &other) const
 {
-    Changes changes = 0;
+    Changes changes;
 
     if (d->alias != other.d->alias)
         changes |= CDTpContact::Alias;
@@ -168,8 +168,7 @@ CDTpContact::CDTpContact(Tp::ContactPtr contact, CDTpAccount *accountWrapper)
     : QObject(),
       mContact(contact),
       mAccountWrapper(accountWrapper),
-      mRemoved(false),
-      mQueuedChanges(0)
+      mRemoved(false)
 {
     mQueuedChangesTimer.setInterval(0);
     mQueuedChangesTimer.setSingleShot(true);
@@ -306,7 +305,7 @@ void CDTpContact::onQueuedChangesTimeout()
 
     Q_EMIT changed(CDTpContactPtr(this), mQueuedChanges);
 
-    mQueuedChanges = 0;
+    mQueuedChanges = {};
 }
 
 void CDTpContact::updateVisibility()
