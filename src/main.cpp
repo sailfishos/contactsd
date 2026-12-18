@@ -107,7 +107,11 @@ Q_DECL_EXPORT int main(int argc, char **argv)
 
             QString value = args.at(i);
             value.replace(" ", ",");
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+            plugins << value.split(",", Qt::SkipEmptyParts);
+#else
             plugins << value.split(",", QString::SkipEmptyParts);
+#endif
         } else if (arg == "--version") {
             qDebug() << "contactsd version" << VERSION;
             return 0;

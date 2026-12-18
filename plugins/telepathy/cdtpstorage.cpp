@@ -747,7 +747,11 @@ QHash<QString, QContact> findExistingContacts(const QStringList &contactAddresse
     const int maxDirectMatches = 10;
     if (contactAddresses.count() > maxDirectMatches) {
         QList<QContactId> ids;
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+        QSet<QString> addressSet(QSet<QString>(contactAddresses.begin(), contactAddresses.end()));
+#else
         QSet<QString> addressSet(contactAddresses.toSet());
+#endif
 
         // First fetch all telepathy contacts, ID data only
         QContactFetchHint idHint(contactFetchHint(DetailList() << detailType<QContactOriginMetadata>()));
@@ -785,7 +789,7 @@ QHash<QString, QContact> findExistingContacts(const QStringList &contactAddresse
 
 QHash<QString, QContact> findExistingContacts(const QSet<QString> &contactAddresses, const QContactCollectionId &collectionId)
 {
-    return findExistingContacts(contactAddresses.toList(), collectionId);
+    return findExistingContacts(contactAddresses.values(), collectionId);
 }
 
 QContact findExistingContact(const QString &contactAddress, const QContactCollectionId &collectionId)
@@ -1029,7 +1033,7 @@ CDTpContact::Changes updateAccountDetails(CDTpDevicePresence *devicePresence, QC
                                           CDTpAccountPtr accountWrapper,
                                           CDTpAccount::Changes changes)
 {
-    CDTpContact::Changes selfChanges = 0;
+    CDTpContact::Changes selfChanges;
 
     const QString accountPath(imAccount(accountWrapper));
     qCDebug(lcContactsd) << SRC_LOC << "Update account" << accountPath;
@@ -2548,8 +2552,13 @@ void CDTpStorage::syncAccountContactsDetailed(CDTpAccountPtr accountWrapper, con
                << contactsAdded.count() << contactsRemoved.count();
 
     // Ensure there are no duplicates in the list
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+    QList<CDTpContactPtr> addedContacts(QSet<CDTpContactPtr>(contactsAdded.begin(), contactsAdded.end()).values());
+    QList<CDTpContactPtr> removedContacts(QSet<CDTpContactPtr>(contactsRemoved.begin(), contactsRemoved.end()).values());
+#else
     QList<CDTpContactPtr> addedContacts(contactsAdded.toSet().toList());
     QList<CDTpContactPtr> removedContacts(contactsRemoved.toSet().toList());
+#endif
 
     QSet<QString> contactAddresses;
     foreach (const CDTpContactPtr &contactWrapper, addedContacts) {
@@ -2707,7 +2716,11 @@ void CDTpStorage::onUpdateQueueTimeout()
     QHash<QString, QContact> existingContacts;
     const QList<QContactCollection> telepathyCollections = allTelepathyCollections();
     for (const QContactCollection &collection : telepathyCollections) {
+#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
+        existingContacts.insert(findExistingContacts(contactAddresses, collection.id()));
+#else
         existingContacts.unite(findExistingContacts(contactAddresses, collection.id()));
+#endif
     }
 
     ContactChangeSet saveSet;

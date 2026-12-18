@@ -210,7 +210,11 @@ void CDBirthdayCalendar::updateBirthday(const QContact &contact)
     event->setSummary(displayLabel);
 
     // Event has only date information, no time.
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+    event->setDtStart(QDate(contactBirthday).startOfDay());
+#else
     event->setDtStart(QDateTime(contactBirthday));
+#endif
     event->setAllDay(true);
 
     // Must always set the recurrence as it depends on the event date.

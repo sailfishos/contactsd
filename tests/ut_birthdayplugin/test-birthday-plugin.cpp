@@ -312,8 +312,13 @@ void TestBirthdayPlugin::testLeapYears()
     QCOMPARE(event->allDay(), true);
 
     // Check number of recurrences and their values.
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+    const QDateTime first(QDate(2000, 1, 1).startOfDay());
+    const QDateTime last(QDate(2020, 12, 31).startOfDay());
+#else
     const QDateTime first(QDate(2000, 1, 1));
     const QDateTime last(QDate(2020, 12, 31));
+#endif
     const KCalendarCore::DateTimeList instances = event->recurrence()->timesInInterval(first, last);
 
     QCOMPARE(instances.length(), 13);
@@ -331,7 +336,7 @@ void TestBirthdayPlugin::cleanup()
 {
     // Remove all contacts modified during the test run.
     // This could fail if the contacts were already removed, so the response is ignored.
-    mManager->removeContacts(mContactIDs.toList());
+    mManager->removeContacts(mContactIDs.values());
 
     mContactIDs.clear();
 

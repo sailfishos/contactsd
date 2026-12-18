@@ -110,7 +110,11 @@ QHash<QString, CDTpContact::Changes> CDTpAccount::rosterChanges() const
 {
     QHash<QString, CDTpContact::Changes> changes;
 
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+    QSet<QString> cachedAddresses(mRosterCache.keys().begin(), mRosterCache.keys().end());
+#else
     QSet<QString> cachedAddresses = mRosterCache.keys().toSet();
+#endif
     QSet<QString> currentAddresses;
 
     Q_FOREACH (CDTpContactPtr contact, contacts()) {
